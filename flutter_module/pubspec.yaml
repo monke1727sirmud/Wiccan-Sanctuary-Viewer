@@ -1,0 +1,31 @@
+name: wiccan_sanctuary_panels
+description: Wiccan Sanctuary companion panels (inventory and settings).
+publish_to: "none"
+version: 0.5.1
+
+environment:
+  sdk: ^3.14.4
+  flutter: ">=3.50.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  material_ui: ^1.0.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+
+  # This section identifies this Flutter project as a module
+  # meant for embedding in the Wiccan Sanctuary Android host
+  # app (add-to-app). The identifiers only name the generated
+  # Android library; they do not change the host app's own
+  # application id.
+  module:
+    androidX: true
+    androidPackage: com.wiccansanctuary.panels
+    iosBundleIdentifier: com.wiccansanctuary.panels

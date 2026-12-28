@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Cleartext http is allowed for the Elysium Isles grid host
+  only, because that grid's login service is http. The user is
+  warned and must confirm before every login. Everything else
+  stays https-only with platform certificate verification.
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false" />
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="false">world.elysiumisles.com</domain>
+    </domain-config>
+</network-security-config>

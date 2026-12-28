@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Theme for the embedded Flutter panel, matching the
+         app's dark background while the panel starts. -->
+    <style name="FlutterPanelTheme" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">#14101E</item>
+    </style>
+</resources>

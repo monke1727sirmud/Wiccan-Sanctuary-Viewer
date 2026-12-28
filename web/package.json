@@ -1,0 +1,22 @@
+{
+  "dependencies": {
+    "react": "18.3.1",
+    "react-dom": "18.3.1"
+  },
+  "description": "Wiccan Sanctuary web panels (profile and help), TypeScript + React",
+  "devDependencies": {
+    "@types/react": "18.3.11",
+    "@types/react-dom": "18.3.1",
+    "esbuild": "0.24.0",
+    "typescript": "5.6.3",
+    "@types/node": "22.9.0"
+  },
+  "name": "wiccan-sanctuary-web-panels",
+  "private": true,
+  "scripts": {
+    "build": "esbuild src/main.tsx --bundle --minify --format=iife --outfile=../app/src/main/assets/web/bundle.js && cp index.html ../app/src/main/assets/web/index.html",
+    "test": "esbuild src/status.test.ts --bundle --platform=node --format=cjs --outfile=.test-cache/status.test.cjs && node --test .test-cache/status.test.cjs",
+    "typecheck": "tsc --noEmit"
+  },
+  "version": "0.5.1"
+}

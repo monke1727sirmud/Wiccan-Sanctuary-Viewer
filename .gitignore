@@ -1,0 +1,15 @@
+.gradle/
+build/
+app/build/
+app/.cxx/
+local.properties
+web/node_modules/
+native-tests/wiccan_core_test
+*.iml
+.idea/
+web/.test-cache/
+flutter_module/.dart_tool/
+flutter_module/build/
+flutter_module/.android/local.properties
+flutter_module/.android/app/build/
+flutter_module/.android/.gradle/
