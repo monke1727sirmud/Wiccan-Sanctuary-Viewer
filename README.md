@@ -1,11 +1,11 @@
 # Wiccan Sanctuary 0.5.1
 
 A new OpenSimulator viewer, Android-first. Stage 1 (0.1.0, proven
-on the Galaxy) was the skeleton. Stage 2 adds the real thing:
+on the phone) was the skeleton. Stage 2 adds the real thing:
 grid login, local chat, private messages, and the friends list
 for **Elysium Isles**. Version 0.2.1 fixed the 0.2.0 login
 crash and login, Friends and private messages were proven live
-on the Galaxy, but local chat Say did not appear. Version
+on the phone, but local chat Say did not appear. Version
 0.2.2 fixes local chat: the grid null-terminates chat names
 and messages and the strict chat check was rejecting them;
 outbound packets are no longer zerocoded (a zerocoded packet
@@ -13,15 +13,15 @@ carrying appended acks can be mangled by the sim); appended
 ack numbers are now big-endian as the packet layout specifies.
 It also fixes the squeezed Logout and Remove buttons and stops
 hypergrid friend names showing a grid address. Stage 2 was
-then proven live on the Galaxy in 0.2.2: login, local chat
-echo, Friends and Status all shown in screenshots. Version
+then proven live on the phone in 0.2.2: login, local chat
+echo, Friends and Status all shown on the phone. Version
 0.2.3 adds **Add friend by name**: search for a person by name
 on the Friends tab and send them a friend request. It also
 fixes the ImprovedInstantMessage message number (Low 254 in
 the LLUDP message template; it was 7, which is SubscribeLoad,
 so the sim ignored our IMs and friendship dialogs and inbound
 IMs were dropped -- the self-IM line seen before was only the
-app's own local record). On the Galaxy, 0.2.3 login, Friends
+app's own local record). On the phone, 0.2.3 login, Friends
 and Status were fine, but searching a partial name got only
 "No answer from the grid" -- the UDP avatar picker gives no
 definite empty answer on OpenSim, so no-match and no-answer
@@ -32,7 +32,7 @@ keeps the UDP picker as fallback, matches UDP replies by
 QueryID alone, and makes Add a friend explain itself in
 numbered steps with Send friend request disabled until a
 name is selected. Everything else is kept. Add friend was
-then proven live on the Galaxy in 0.2.4: search found the
+then proven live on the phone in 0.2.4: search found the
 person, the request was sent and shows as offer pending,
 local chat echoes, and private messages are really
 delivered by the grid. Version 0.3.0 is Stage 3 panels:
@@ -45,9 +45,9 @@ inventory & settings panel source is upgraded and ready,
 but it is not embedded in the app yet and the Panels tab
 says so in plain words; see Honest limits. Everything
 proven in 0.2.4 is kept. The React panel was then proven
-live on the Galaxy in 0.3.0 (Not logged in before login;
-avatar, grid and friends count after), but the user
-spotted too many echoes: one Say showed "You (sent)" once
+live on the phone in 0.3.0 (Not logged in before login;
+avatar, grid and friends count after), but too many
+echoes appeared: one Say showed "You (sent)" once
 and the grid echo twice, a self private message likewise,
 and object/HUD lines repeated exactly. Version 0.3.1
 fixes the duplicate echoes: the sim resends reliable
@@ -61,7 +61,7 @@ the same line twice on purpose still shows twice. The
 Flutter wording also catches up: the panel is built and
 tested, embedding is the next step. Everything else is
 kept. The duplicate-echo fix was then proven live on the
-Galaxy in 0.3.1: one Say, one grid echo; one private
+phone in 0.3.1: one Say, one grid echo; one private
 message, one delivered line; HUD lines once each. Version
 0.4.0 completes Stage 3: the Flutter inventory & settings
 panel is now embedded in the app (add-to-app module) and
@@ -71,9 +71,9 @@ compile/target SDK 36, NDK 28.2). Inventory is still not
 fetched from the grid yet and the panel says so, showing
 no fake items; its settings are local to the panel only.
 Everything proven in 0.3.1 is kept. The Flutter panel
-was then proven live on the Galaxy in 0.4.0 (both states,
+was then proven live on the phone in 0.4.0 (both states,
 React kept, one Say echo, Logout tapped and Panels back
-to Not logged in), but the Chat screenshot showed
+to Not logged in), but Chat showed
 "You → Myself" without the delivered private line.
 Version 0.4.1 fixes that visibility fault: an audit found
 no drop in the private-message path (still Low 254,
@@ -85,7 +85,7 @@ log sits directly under its own input showing the newest
 lines, a new private line scrolls into view, and a sent
 message to yourself shows a plain waiting note until the
 grid delivers it back. Everything else is kept. On the
-Galaxy, 0.4.1's layout was proven (logs under their own
+phone, 0.4.1's layout was proven (logs under their own
 inputs, one Say echo, waiting note visible) but the
 delivered private line still did not arrive, even after
 waiting: delivery was genuinely broken in 0.4.x and the
@@ -109,7 +109,7 @@ private message still has not come back after 30 seconds
 the waiting wording says so plainly with a next step
 instead of waiting forever silently. No fake delivered
 line is ever shown. Everything else is kept. Private
-delivery was then proven live on the Galaxy in 0.4.2:
+delivery was then proven live on the phone in 0.4.2:
 "You → Myself" once, the delivered "Example Avatar"
 line exactly once, waiting note gone, one Say echo,
 Friends 21, both panels and Status all shown. Version
@@ -127,9 +127,9 @@ the first 1,000 rows and say so. Browsing is
 **read-only**: wearing, rezzing, moving and deleting
 are not built yet. Logout clears the inventory from
 the app. Everything else is kept. The live fetch is
-not proven until Galaxy screenshots show your own
-folders; it cannot be live-tested in the build sandbox
-(no grid login there). On the Galaxy, 0.5.0's inventory
+not proven until checks on the phone show your own
+folders; it cannot be live-tested without a grid
+login. On the phone, 0.5.0's inventory
 fetch failed live ("Could not fetch your inventory from
 the grid" with Retry) while login, chat, private
 messages, Friends (now 22), both panels, Status and
@@ -150,7 +150,7 @@ inventory fetching", "didn't answer", "refused",
 "answer couldn't be read", "too large") and Retry.
 Items are never invented, and an unknown item count
 never reads as zero. Everything else is kept. The live
-fetch is still not proven until Galaxy screenshots show
+fetch is still not proven until checks on the phone show
 your own folders.
 
 ## Architecture — one job per stack
@@ -159,7 +159,7 @@ your own folders.
 |---|---|---|
 | Kotlin + Jetpack Compose | Main Android app: Login / Chat / Friends / Panels / World / Status tabs | Built into the APK; login, chat, IM, friends and panels are live |
 | C/C++ (JNI) + GLSL | Native core: LLUDP zerocoding, shader effects | Built into the APK; inbound zerocoding decoded in the native core, Status tab runs the shader check |
-| C# + Unity | 3D world rendering (Unity as a library, later) | C# source + bridge contract in `unity/` — **not compiled yet** (no Unity in the build sandbox) |
+| C# + Unity | 3D world rendering (Unity as a library, later) | C# source + bridge contract in `unity/` — **not compiled yet** (Unity is not installed in the build environment) |
 | Dart + Flutter | Companion panels: inventory, settings | **Live in the app** since 0.4.0: Panels tab → Inventory & settings, embedded add-to-app module in `flutter_module/`; real inventory fetched read-only since 0.5.0, fetch fallbacks 0.5.1 (see Honest limits) |
 | TypeScript + React | Web panels: profile, help | **Live in the app** since 0.3.0: Panels tab → Profile & help, in a locked-down WebView showing only the bundled page |
 
@@ -255,7 +255,7 @@ never stored.
 ## Stage plan
 
 1. **Stage 1 (0.1.0)** — skeleton that builds and opens. Proven on
-   the Galaxy 2026-12-27.
+   the phone 2026-12-27.
 2. **Stage 2 (0.2.0; crash fix 0.2.1; local-chat fix 0.2.2,
    proven live; Add friend by name 0.2.3, search fix 0.2.4,
    proven live)** — real grid login, local chat, private
@@ -272,12 +272,12 @@ never stored.
    in 0.4.0).
 4. **Stage 4** — embed the Unity 3D world with C/C++ + GLSL effects.
 
-## Test it on your Galaxy (exact steps)
+## Test it on your phone (exact steps)
 
-**Privacy first:** inventory screenshots will show your
-folder and item names. Only send screenshots you are
-comfortable sharing. Never send a screenshot with
-**Show password** ticked, and never your password.
+**Privacy first:** your inventory will show your
+folder and item names, so check it somewhere private.
+Keep **Show password** unticked, and never share your
+password with anyone.
 
 1. If you are still logged in on 0.5.0, tap **Logout**
    first and wait a minute or two so the grid clears
@@ -296,23 +296,21 @@ comfortable sharing. Never send a screenshot with
 4. Log in. Read the http warning and tap **Log in
    anyway** only on a network you trust. It should say
    **In world.** and the password field should be empty
-   again. **Untick Show password before any
-   screenshot.**
+   again. Keep **Show password** unticked.
 5. Tap **Panels**, then **Open inventory & settings**.
    It should say **Signed in as Example Avatar on
    Elysium Isles**, then **Fetching your inventory…**
    briefly, then your real top-level folders with a
    counts line (for example "12 folders, 3 items") —
-   names only, **no UUIDs**. Screenshot the top-level
-   folders if you are comfortable sharing those names.
+   names only, **no UUIDs**. Check the top-level
+   folders and their names.
    If it shows "Folder names only" or a plain error
-   with **Retry** instead, screenshot that exact
+   with **Retry** instead, note that exact
    wording -- it now names the failing stage.
 6. Tap one folder that has things in it. Its
    subfolders and items should list with plain-words
    types (object, clothing, notecard, and so on).
-   Screenshot the contents if you are comfortable
-   sharing those names. Then tap **Back to My
+   Check the contents and their names. Then tap **Back to My
    Inventory** and check the top level returns. Close
    the panel.
 7. Tap **Chat**. Send ONE Say line and ONE private
@@ -330,19 +328,20 @@ comfortable sharing. Never send a screenshot with
     with the minute-or-two presence note, and
     **Panels → Open inventory & settings** should say
     **Not logged in.** again, with no inventory shown.
-11. Send back the inventory screenshots from steps 5
-    and 6 (only names you are comfortable sharing) and
-    say whether every step matched. If anything fails,
+11. Check whether every step matched, including the
+    inventory in steps 5 and 6. If anything fails,
     the app should stay open and show a plain message.
-    Screenshot that exact message — never a screenshot
-    with Show password ticked, and never your password.
+    Note that exact message wording — and keep
+    **Show password** unticked and your password to
+    yourself.
 
 ## Build it yourself
 
 Needs JDK 17, the Flutter SDK (3.50.4), Android SDK
 platform 36, build-tools 36.0.0, NDK 28.2.13676358 and
 CMake 3.22.1. First create `local.properties` in this
-folder with your own paths (it is not shipped in the zip):
+folder with your own paths (it is not included in
+the repository):
 
 ```
 sdk.dir=/path/to/android-sdk
@@ -373,20 +372,20 @@ cd web && npm install && npm run typecheck && npm test && npm run build
 ## Honest limits
 
 - Stage 2 and Add friend by name were proven live on the
-  Galaxy in 0.2.4 (login, local chat echo, real private
+  phone in 0.2.4 (login, local chat echo, real private
   messages, Friends, search, friend request sent).
 - The React Profile & help panel was proven live on the
-  Galaxy in 0.3.0: Not logged in before login, then
+  phone in 0.3.0: Not logged in before login, then
   avatar/grid/friends count after login, names and counts
   only, no UUIDs.
-- The duplicate-echo fix was proven live on the Galaxy
+- The duplicate-echo fix was proven live on the phone
   in 0.3.1: one Say, one grid echo; one private
   message, one delivered line; HUD lines once each.
 - The Flutter panel is **embedded in the app since
   0.4.0** (add-to-app module), after the deliberate
   toolchain upgrade to Gradle 9.5, AGP 9.3.1, Kotlin
   2.4.20, compile/target SDK 36 and NDK 28.2. It was
-  **proven live on the Galaxy in 0.4.0**: Not logged in
+  **proven live on the phone in 0.4.0**: Not logged in
   before login, signed in with friends count after,
   honest inventory wording, toggles, React panel kept,
   one Say echo, and Logout returning Panels to
@@ -394,29 +393,29 @@ cd web && npm install && npm run typecheck && npm test && npm run build
   only and reset each time it opens.
 - The 0.4.1 private-message visibility fix (each log
   under its own input, newest lines, scroll into view,
-  waiting note) was proven live on the Galaxy for layout,
+  waiting note) was proven live on the phone for layout,
   but the delivered private line still did not arrive:
   the 0.4.1 audit conclusion was incomplete.
 - The 0.4.2 private-message delivery fix (retransmit
   unacked reliable packets until acked, parse inbound
   acks, send AgentThrottle, plain still-waiting wording
-  after 30 seconds) was **proven live on the Galaxy**:
+  after 30 seconds) was **proven live on the phone**:
   both private lines exactly once, waiting note gone,
   one Say echo, Friends 21, both panels, Status ok.
 - The 0.5.0 real inventory fetch **failed live on the
-  Galaxy** ("Could not fetch your inventory from the
+  phone** ("Could not fetch your inventory from the
   grid" with Retry; everything else in 0.5.0 was
   correct, Friends now 22). The 0.5.1 fix adds the
   fallback order and stage-specific plain errors
   described above (second capability name, folders-only
   retry, redirect following, longer read timeout, UDP
   route, labelled skeleton-only view). It is **not
-  proven live until Galaxy screenshots show your own
+  proven live until checks on the phone show your own
   top-level folders and one folder's contents**, or the
-  exact stage wording if it still fails. Sandbox proof
-  is fixture-based parsing, fallback-flow and widget
-  tests only; the fetch cannot be live-tested in the
-  build sandbox (no grid login there). Browsing is
+  exact stage wording if it still fails. Automated
+  proof is fixture-based parsing, fallback-flow and
+  widget tests only; the fetch cannot be live-tested
+  without a grid login. Browsing is
   read-only: wearing, rezzing, moving, renaming, giving
   and deleting are not built yet, and the library
   inventory is not shown.
