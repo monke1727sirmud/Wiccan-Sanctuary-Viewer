@@ -369,6 +369,13 @@ Web panels (Node 18+):
 cd web && npm install && npm run typecheck && npm test && npm run build
 ```
 
+## Privacy and copyright
+
+See the [Privacy Policy](PRIVACY.md): the developer does not
+collect, sell, or share your personal data, and the app has no
+analytics, advertising, or tracking. Copyright © 2026 Mael.
+All rights reserved. See [COPYRIGHT.md](COPYRIGHT.md).
+
 ## Honest limits
 
 - Stage 2 and Add friend by name were proven live on the
