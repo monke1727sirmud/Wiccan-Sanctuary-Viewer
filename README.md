@@ -1,157 +1,96 @@
 # Wiccan Sanctuary 0.5.1
 
-A new OpenSimulator viewer, Android-first. Stage 1 (0.1.0, proven
-on the phone) was the skeleton. Stage 2 adds the real thing:
-grid login, local chat, private messages, and the friends list
-for **Elysium Isles**. Version 0.2.1 fixed the 0.2.0 login
-crash and login, Friends and private messages were proven live
-on the phone, but local chat Say did not appear. Version
-0.2.2 fixes local chat: the grid null-terminates chat names
-and messages and the strict chat check was rejecting them;
-outbound packets are no longer zerocoded (a zerocoded packet
-carrying appended acks can be mangled by the sim); appended
-ack numbers are now big-endian as the packet layout specifies.
-It also fixes the squeezed Logout and Remove buttons and stops
-hypergrid friend names showing a grid address. Stage 2 was
-then proven live on the phone in 0.2.2: login, local chat
-echo, Friends and Status all shown on the phone. Version
-0.2.3 adds **Add friend by name**: search for a person by name
-on the Friends tab and send them a friend request. It also
-fixes the ImprovedInstantMessage message number (Low 254 in
-the LLUDP message template; it was 7, which is SubscribeLoad,
-so the sim ignored our IMs and friendship dialogs and inbound
-IMs were dropped -- the self-IM line seen before was only the
-app's own local record). On the phone, 0.2.3 login, Friends
-and Status were fine, but searching a partial name got only
-"No answer from the grid" -- the UDP avatar picker gives no
-definite empty answer on OpenSim, so no-match and no-answer
-looked the same. Version 0.2.4 searches through the grid's
-AvatarPickerSearch capability first (the route OpenSim
-answers with a definite result, including "nobody matched"),
-keeps the UDP picker as fallback, matches UDP replies by
-QueryID alone, and makes Add a friend explain itself in
-numbered steps with Send friend request disabled until a
-name is selected. Everything else is kept. Add friend was
-then proven live on the phone in 0.2.4: search found the
-person, the request was sent and shows as offer pending,
-local chat echoes, and private messages are really
-delivered by the grid. Version 0.3.0 is Stage 3 panels:
-a new **Panels** tab (six tabs now) where **Profile &
-help (React)** opens live inside the app, showing your
-avatar name, grid name and friends counts (names and
-counts only, never UUIDs), plus plain help for login,
-chat, friends, add friend and logout. The Flutter
-inventory & settings panel source is upgraded and ready,
-but it is not embedded in the app yet and the Panels tab
-says so in plain words; see Honest limits. Everything
-proven in 0.2.4 is kept. The React panel was then proven
-live on the phone in 0.3.0 (Not logged in before login;
-avatar, grid and friends count after), but too many
-echoes appeared: one Say showed "You (sent)" once
-and the grid echo twice, a self private message likewise,
-and object/HUD lines repeated exactly. Version 0.3.1
-fixes the duplicate echoes: the sim resends reliable
-chat/IM packets until acked, acks only piggybacked on
-AgentUpdate about once a second, so each packet arrived
-twice and both copies displayed. Now acks go out promptly
-as PacketAck, each inbound packet is processed once per
-circuit by sequence number (duplicates still acked), and
-private messages are also deduped by message ID. Saying
-the same line twice on purpose still shows twice. The
-Flutter wording also catches up: the panel is built and
-tested, embedding is the next step. Everything else is
-kept. The duplicate-echo fix was then proven live on the
-phone in 0.3.1: one Say, one grid echo; one private
-message, one delivered line; HUD lines once each. Version
-0.4.0 completes Stage 3: the Flutter inventory & settings
-panel is now embedded in the app (add-to-app module) and
-opens from the Panels tab, with the deliberate toolchain
-upgrade that needed (Gradle 9.5, AGP 9.3.1, Kotlin 2.4.20,
-compile/target SDK 36, NDK 28.2). Inventory is still not
-fetched from the grid yet and the panel says so, showing
-no fake items; its settings are local to the panel only.
-Everything proven in 0.3.1 is kept. The Flutter panel
-was then proven live on the phone in 0.4.0 (both states,
-React kept, one Say echo, Logout tapped and Panels back
-to Not logged in), but Chat showed
-"You → Myself" without the delivered private line.
-Version 0.4.1 fixes that visibility fault: an audit found
-no drop in the private-message path (still Low 254,
-fresh random message ID per send, the sent record never
-suppresses the delivered copy); the delivered line was
-below the fold, because Private messages sat under the
-whole Local chat list on one scrolling page. Now each
-log sits directly under its own input showing the newest
-lines, a new private line scrolls into view, and a sent
-message to yourself shows a plain waiting note until the
-grid delivers it back. Everything else is kept. On the
-phone, 0.4.1's layout was proven (logs under their own
-inputs, one Say echo, waiting note visible) but the
-delivered private line still did not arrive, even after
-waiting: delivery was genuinely broken in 0.4.x and the
-0.4.1 audit conclusion (below-the-fold only) was
-incomplete. Version 0.4.2 fixes delivery for real.
-Comparing proven 0.3.1 with 0.4.0/0.4.1, the IM
-construction and dispatch code was byte-identical; only
-the toolchain, password field and Flutter embedding had
-changed. The gaps were in reliability behaviour that had
-always been missing: reliable outbound packets were a
-single UDP shot (inbound acks were stripped/ignored and
-nothing was ever retransmitted, so one lost datagram
-silently ate an IM round trip while local chat kept
-working), and AgentThrottle, a standard viewer handshake
-step, was never sent. Now unacked reliable packets are
-retransmitted with the same sequence number and the
-resent flag until the sim acks them (appended-ack
-trailers and PacketAck packets are parsed), AgentThrottle
-is sent after CompleteAgentMovement, and if a self
-private message still has not come back after 30 seconds
-the waiting wording says so plainly with a next step
-instead of waiting forever silently. No fake delivered
-line is ever shown. Everything else is kept. Private
-delivery was then proven live on the phone in 0.4.2:
-"You → Myself" once, the delivered "Example Avatar"
-line exactly once, waiting note gone, one Say echo,
-Friends 21, both panels and Status all shown. Version
-0.5.0 fetches your **real inventory**: the Flutter
-Inventory & settings panel now shows your actual
-top-level folders with counts, tap a folder to open its
-subfolders and items (names and plain-words types only,
-never UUIDs), Back returns, search filters the folder
-you are looking at, and loading, empty-folder and
-error-with-Retry states are plain. Folders are fetched
-lazily, one at a time, through the grid's
-FetchInventoryDescendents2 capability using the folder
-skeleton from the login reply; very large folders show
-the first 1,000 rows and say so. Browsing is
-**read-only**: wearing, rezzing, moving and deleting
-are not built yet. Logout clears the inventory from
-the app. Everything else is kept. The live fetch is
-not proven until checks on the phone show your own
-folders; it cannot be live-tested without a grid
-login. On the phone, 0.5.0's inventory
-fetch failed live ("Could not fetch your inventory from
-the grid" with Retry) while login, chat, private
-messages, Friends (now 22), both panels, Status and
-Logout were all correct -- so 0.5.0 inventory is not
-working live, and that one generic message hid which
-stage failed. Version 0.5.1 fixes the fetch with
-fallbacks and stage-specific plain errors: the
-FetchInventoryDescendents2 capability first, then the
-older WebFetchInventoryDescendents capability name
-OpenSim also registers, a folders-only retry when an
-answer is too large to read, redirects followed keeping
-the request, a longer read timeout, then the older UDP
-FetchInventoryDescendents route (Low 277/278, split
-replies merged), and finally a clearly labelled
-folder-names-only view from the login skeleton with the
-failing stage named in plain words ("didn't offer
-inventory fetching", "didn't answer", "refused",
-"answer couldn't be read", "too large") and Retry.
-Items are never invented, and an unknown item count
-never reads as zero. Everything else is kept. The live
-fetch is still not proven until checks on the phone show
-your own folders.
+An OpenSimulator viewer for Android, for the Elysium Isles grid.
+
+## Version notes
+
+### 0.5.1 — Inventory fetch fallbacks (current)
+- Fixes the 0.5.0 inventory fetch with fallbacks and plain errors that name the failing stage.
+- Fetch order: FetchInventoryDescendents2 capability, then the older WebFetchInventoryDescendents name OpenSim also registers.
+- A folders-only retry runs when an answer is too large to read.
+- Redirects are followed and keep the request. Reads use a longer timeout.
+- The older UDP FetchInventoryDescendents route (Low 277/278, split replies merged) is the next fallback.
+- Last is a clearly labelled folder-names-only view from the login skeleton. It names the failing stage in plain words ("didn't offer inventory fetching", "didn't answer", "refused", "answer couldn't be read", "too large") and offers Retry.
+- Items are never invented. An unknown item count never reads as zero.
+- Everything else is kept. The live fetch is still not proven until checks on the phone show your own folders.
+
+### 0.5.0 — Real inventory, read-only
+- The Flutter Inventory & settings panel shows your real top-level folders with counts.
+- Tap a folder to open its subfolders and items. Names and plain-words types only, never UUIDs. Back returns.
+- Search filters the folder you are looking at.
+- Loading, empty-folder and error-with-Retry states use plain words.
+- Folders are fetched lazily, one at a time, through the FetchInventoryDescendents2 capability, using the folder skeleton from the login reply.
+- Very large folders show the first 1,000 rows and say so.
+- Browsing is read-only: wearing, rezzing, moving and deleting are not built yet.
+- Logout clears the inventory from the app.
+- On the phone, the fetch failed live with "Could not fetch your inventory from the grid" and Retry. Login, chat, private messages, Friends (now 22), both panels, Status and Logout were correct. One generic message hid the failing stage.
+
+### 0.4.2 — Private message delivery fix
+- Fixes private message delivery for real.
+- 0.3.1 was proven live. The IM construction and dispatch code in 0.4.0 and 0.4.1 was byte-identical; only the toolchain, password field and Flutter embedding had changed.
+- The missing parts were reliability steps. Reliable outbound packets were one UDP shot, inbound acks were stripped and ignored, and nothing was retransmitted. One lost datagram silently ate an IM round trip while local chat kept working. AgentThrottle was never sent.
+- Unacked reliable packets now retransmit with the same sequence number and the resent flag until the sim acks them. Appended-ack trailers and PacketAck packets are parsed.
+- AgentThrottle is sent after CompleteAgentMovement.
+- If a self private message does not return in 30 seconds, the waiting note says so plainly and gives a next step. No fake delivered line is shown.
+- Proven live: "You → Myself" once, delivered "Example Avatar" line exactly once, waiting note gone, one Say echo, Friends 21, both panels and Status shown.
+
+### 0.4.1 — Private message visibility fix
+- Fixes a visibility fault. An audit found no drop in the private-message path: still Low 254, fresh random message ID per send, and the sent record never suppresses the delivered copy.
+- The delivered line was below the fold. Private messages sat under the whole Local chat list on one scrolling page.
+- Each log now sits directly under its own input and shows the newest lines. A new private line scrolls into view. A message to yourself shows a plain waiting note until the grid delivers it back.
+- Proven on the phone for layout only: logs under their own inputs, one Say echo, waiting note visible. The delivered private line still did not arrive. Delivery was really broken in 0.4.x, and the 0.4.1 audit conclusion was incomplete.
+
+### 0.4.0 — Flutter panel embedded
+- Completes Stage 3. The Flutter Inventory & settings panel is embedded as an add-to-app module and opens from the Panels tab.
+- This needed a deliberate toolchain upgrade: Gradle 9.5, AGP 9.3.1, Kotlin 2.4.20, compile/target SDK 36 and NDK 28.2.
+- Inventory is not fetched from the grid yet. The panel says so and shows no fake items. Its settings are local to the panel only.
+- Proven live: both states, React kept, one Say echo, Logout tapped and Panels back to Not logged in. Fault: Chat showed "You → Myself" without the delivered private line.
+
+### 0.3.1 — Duplicate echo fix
+- Fixes duplicate echoes. The sim resends reliable chat/IM packets until acked, and acks only piggybacked on AgentUpdate about once a second. Each packet arrived twice and both copies showed.
+- Acks now go out promptly as PacketAck.
+- Each inbound packet is processed once per circuit by sequence number. Duplicates are still acked.
+- Private messages are also deduped by message ID. Saying the same line twice on purpose still shows twice.
+- Flutter wording catches up: the panel is built and tested, and embedding is the next step.
+- Proven live: one Say, one grid echo; one private message, one delivered line; HUD lines once each.
+
+### 0.3.0 — Stage 3 panels
+- Adds a Panels tab (six tabs now).
+- Profile & help (React) opens live inside the app. It shows your avatar name, grid name and friends counts (names and counts only, never UUIDs), plus plain help for login, chat, friends, add friend and logout.
+- The Flutter inventory & settings panel source is upgraded and ready, but not embedded yet. The Panels tab says so in plain words (see Honest limits).
+- Everything proven in 0.2.4 is kept.
+- Proven live: Not logged in before login; avatar, grid and friends count after. Fault: too many echoes. One Say showed "You (sent)" once and the grid echo twice. A self private message did the same, and object/HUD lines repeated exactly.
+
+### 0.2.4 — Search fix
+- Searches the grid's AvatarPickerSearch capability first. OpenSim answers this route with a definite result, including "nobody matched".
+- Keeps the UDP avatar picker as fallback.
+- Matches UDP replies by QueryID alone.
+- Add a friend explains itself in numbered steps. Send friend request stays disabled until a name is selected.
+- Proven live: search found the person, the request was sent and shows as offer pending, local chat echoes, and private messages are delivered by the grid.
+
+### 0.2.3 — Add friend by name
+- Adds Add friend by name: search for a person on the Friends tab and send a friend request.
+- Fixes the ImprovedInstantMessage message number to Low 254. It was 7 (SubscribeLoad), so the sim ignored our IMs and friendship dialogs, and inbound IMs were dropped. The self-IM line seen before was only the app's own local record.
+- On the phone, login, Friends and Status were fine. A partial-name search got only "No answer from the grid". The UDP avatar picker gives no definite empty answer on OpenSim, so no-match and no-answer looked the same.
+
+### 0.2.2 — Local chat fix
+- Fixes local chat. The grid null-terminates chat names and messages, and the strict chat check rejected them.
+- Outbound packets are no longer zerocoded. A zerocoded packet carrying appended acks can be mangled by the sim.
+- Appended ack numbers are now big-endian, as the packet layout specifies.
+- Fixes the squeezed Logout and Remove buttons.
+- Stops hypergrid friend names showing a grid address.
+- Stage 2 proven live: login, local chat echo, Friends and Status on the phone.
+
+### 0.2.1 — Login crash fix
+- Fixes the 0.2.0 login crash and login.
+- Friends and private messages proven live on the phone.
+- Local chat Say did not appear.
+
+### 0.2.0 — Stage 2
+- Adds real grid login, local chat, private messages and the friends list for Elysium Isles.
+
+### 0.1.0 — Stage 1
+- Skeleton that builds and opens. Proven on the phone 2026-12-27.
 
 ## Architecture — one job per stack
 
