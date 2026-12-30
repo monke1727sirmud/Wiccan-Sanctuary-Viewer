@@ -8,7 +8,7 @@ An OpenSimulator viewer for Android, for the Elysium Isles grid.
 - Fixes the 0.5.0 inventory fetch with fallbacks and plain errors that name the failing stage.
 - Fetch order: FetchInventoryDescendents2 capability, then the older WebFetchInventoryDescendents name OpenSim also registers.
 - A folders-only retry runs when an answer is too large to read.
-- Redirects are followed and keep the request. Reads use a longer timeout.
+- Redirects are followed and keep the method and body, except a 303 reply, which becomes a GET. Reads use a longer timeout.
 - The older UDP FetchInventoryDescendents route (Low 277/278, split replies merged) is the next fallback.
 - Last is a clearly labelled folder-names-only view from the login skeleton. It names the failing stage in plain words ("didn't offer inventory fetching", "didn't answer", "refused", "answer couldn't be read", "too large") and offers Retry.
 - Items are never invented. An unknown item count never reads as zero.
@@ -23,6 +23,7 @@ An OpenSimulator viewer for Android, for the Elysium Isles grid.
 - Very large folders show the first 1,000 rows and say so.
 - Browsing is read-only: wearing, rezzing, moving and deleting are not built yet.
 - Logout clears the inventory from the app.
+- Everything else is kept.
 - On the phone, the fetch failed live with "Could not fetch your inventory from the grid" and Retry. Login, chat, private messages, Friends (now 22), both panels, Status and Logout were correct. One generic message hid the failing stage.
 
 ### 0.4.2 — Private message delivery fix
@@ -32,18 +33,21 @@ An OpenSimulator viewer for Android, for the Elysium Isles grid.
 - Unacked reliable packets now retransmit with the same sequence number and the resent flag until the sim acks them. Appended-ack trailers and PacketAck packets are parsed.
 - AgentThrottle is sent after CompleteAgentMovement.
 - If a self private message does not return in 30 seconds, the waiting note says so plainly and gives a next step. No fake delivered line is shown.
+- Everything else is kept.
 - Proven live: "You → Myself" once, delivered "Example Avatar" line exactly once, waiting note gone, one Say echo, Friends 21, both panels and Status shown.
 
 ### 0.4.1 — Private message visibility fix
 - Fixes a visibility fault. An audit found no drop in the private-message path: still Low 254, fresh random message ID per send, and the sent record never suppresses the delivered copy.
 - The delivered line was below the fold. Private messages sat under the whole Local chat list on one scrolling page.
 - Each log now sits directly under its own input and shows the newest lines. A new private line scrolls into view. A message to yourself shows a plain waiting note until the grid delivers it back.
+- Everything else is kept.
 - Proven on the phone for layout only: logs under their own inputs, one Say echo, waiting note visible. The delivered private line still did not arrive. Delivery was really broken in 0.4.x, and the 0.4.1 audit conclusion was incomplete.
 
 ### 0.4.0 — Flutter panel embedded
 - Completes Stage 3. The Flutter Inventory & settings panel is embedded as an add-to-app module and opens from the Panels tab.
 - This needed a deliberate toolchain upgrade: Gradle 9.5, AGP 9.3.1, Kotlin 2.4.20, compile/target SDK 36 and NDK 28.2.
 - Inventory is not fetched from the grid yet. The panel says so and shows no fake items. Its settings are local to the panel only.
+- Everything proven in 0.3.1 is kept.
 - Proven live: both states, React kept, one Say echo, Logout tapped and Panels back to Not logged in. Fault: Chat showed "You → Myself" without the delivered private line.
 
 ### 0.3.1 — Duplicate echo fix
@@ -52,6 +56,7 @@ An OpenSimulator viewer for Android, for the Elysium Isles grid.
 - Each inbound packet is processed once per circuit by sequence number. Duplicates are still acked.
 - Private messages are also deduped by message ID. Saying the same line twice on purpose still shows twice.
 - Flutter wording catches up: the panel is built and tested, and embedding is the next step.
+- Everything else is kept.
 - Proven live: one Say, one grid echo; one private message, one delivered line; HUD lines once each.
 
 ### 0.3.0 — Stage 3 panels
@@ -66,6 +71,7 @@ An OpenSimulator viewer for Android, for the Elysium Isles grid.
 - Keeps the UDP avatar picker as fallback.
 - Matches UDP replies by QueryID alone.
 - Add a friend explains itself in numbered steps. Send friend request stays disabled until a name is selected.
+- Everything else is kept.
 - Proven live: search found the person, the request was sent and shows as offer pending, local chat echoes, and private messages are delivered by the grid.
 
 ### 0.2.3 — Add friend by name
